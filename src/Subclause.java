@@ -42,4 +42,12 @@ public class Subclause {
     public int getNumSubSubClauses() {
         return SubSubClauses.size();
     }
+
+    public String toString() {
+        StringBuilder content = new StringBuilder();
+        for (int i = 0; i < SubSubClauses.size(); i++) {
+            content.append("\t\t\t").append(Main.intToRoman(i)).append("\n");
+        }
+        return content.toString();
+    }
 }

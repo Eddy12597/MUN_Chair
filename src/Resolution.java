@@ -1,11 +1,13 @@
 import java.util.*;
-public class Resolution implements Comparable<Resolution> {
 
+public class Resolution implements Comparable<Resolution> {
+    private Scanner in = new Scanner(System.in);
     //Declare variables: Each resolution has clauses, a main sub, co subs, signatories and sponsors, and a topic
     private final ArrayList<Clause> Clauses;
     private Delegate mainSubmitter;
     private ArrayList<Delegate> coSubmitters;
     private ArrayList<Delegate> sponsorsAndSignatories;
+    private final ArrayList<Delegate> totalMembers;
     private int topic;
 
     @Override
@@ -20,6 +22,9 @@ public class Resolution implements Comparable<Resolution> {
         this.mainSubmitter = mainSubmitter;
         this.coSubmitters = coSubmitters;
         this.sponsorsAndSignatories = sponsorsAndSignatories;
+        totalMembers = new ArrayList<>();
+        totalMembers.add(mainSubmitter);
+        totalMembers.addAll(coSubmitters);
         this.topic = topic;
     }
 
@@ -30,22 +35,31 @@ public class Resolution implements Comparable<Resolution> {
         this.mainSubmitter = mainSubmitter;
         this.coSubmitters = coSubmitters;
         this.sponsorsAndSignatories = sponsorsAndSignatories;
+        totalMembers = new ArrayList<>();
+        totalMembers.add(mainSubmitter);
+        totalMembers.addAll(coSubmitters);
         this.topic = topic;
     }
 
     //Overload: from only number of Clauses
     public Resolution(int topic, int numClauses, Delegate mainSubmitter, ArrayList<Delegate> coSubmitters, ArrayList<Delegate> sponsorsAndSignatories) {
         Clauses = new ArrayList<>();
-        if (numClauses >= 2) {
-            for (int i = 1; i <= numClauses; i++) {
+        for (int i = 1; i <= numClauses; i++) {
+            if (Main.committeeName.equals("UNSC") || Main.committeeName.equals("SC")) {
+                System.out.println("Enter main submitter for clause " + i);
+                String temp = in.nextLine();
+                Delegate delegate = new Delegate(temp);
+                Clauses.add(new Clause(delegate));
+            } else {
                 Clauses.add(new Clause());
             }
-        } else {
-            Clauses.add(new Clause());
-            Clauses.add(new Clause());
         }
         this.mainSubmitter = mainSubmitter;
         this.coSubmitters = coSubmitters;
+        totalMembers = new ArrayList<>();
+        totalMembers.add(mainSubmitter);
+        totalMembers.addAll(coSubmitters);
+        this.topic = topic;
         this.sponsorsAndSignatories = sponsorsAndSignatories;
     }
 
@@ -55,14 +69,17 @@ public class Resolution implements Comparable<Resolution> {
         this.mainSubmitter = mainSubmitter;
         this.coSubmitters = coSubmitters;
         this.sponsorsAndSignatories = sponsorsAndSignatories;
+        totalMembers = new ArrayList<>();
+        totalMembers.add(mainSubmitter);
+        totalMembers.addAll(coSubmitters);
         this.topic = topic;
     }
 
     //---------Methods---------
 
     //Add, Amend, and Strike methods
-    public void Add(int idx, int subIdx, int subSubIdx, String submitter, String committee) {
-        if (committee.equals("SC") || committee.equals("UNSC") || committee.equals("SecurityCouncil")) {
+    public void Add(int idx, int subIdx, int subSubIdx, String submitter) {
+        if (Main.committeeName.equals("SC") || Main.committeeName.equals("UNSC") || Main.committeeName.equals("SecurityCouncil")) {
             if (idx > 0 && subSubIdx > 0 && subIdx > 0) {
                 System.out.println("The Delegate of " + submitter + " adds clause " + idx);
                 System.out.println("The Delegate of " + submitter + " adds sub-clause " + subIdx);
@@ -143,6 +160,10 @@ public class Resolution implements Comparable<Resolution> {
         return coSubmitters;
     }
 
+    public ArrayList<Delegate> getTotalMembers() {
+        return totalMembers;
+    }
+
     public ArrayList<Delegate> getSponsorsAndSignatories() {
         return sponsorsAndSignatories;
     }
@@ -152,11 +173,15 @@ public class Resolution implements Comparable<Resolution> {
     }
 
     public void setMainSubmitter(Delegate mainSubmitter) {
+        totalMembers.remove(mainSubmitter);
         this.mainSubmitter = mainSubmitter;
+        totalMembers.add(mainSubmitter);
     }
 
     public void setCoSubmitters(ArrayList<Delegate> coSubmitters) {
+        totalMembers.removeAll(coSubmitters);
         this.coSubmitters = coSubmitters;
+        totalMembers.addAll(coSubmitters);
     }
 
     public void setSponsorsAndSignatories(ArrayList<Delegate> sponsorsAndSignatories) {
@@ -167,9 +192,18 @@ public class Resolution implements Comparable<Resolution> {
         this.topic = topic;
     }
 
+    public void addCoSubmitter(Delegate coSubmitter){
+        coSubmitters.add(coSubmitter);
+    }
+
     //toString
     public String toString(){
-        return "Resolution\nTopic: " + topic + "\nMain-Submitter: " + mainSubmitter + "\nCo-Submitters: " + coSubmitters
+        String top = "Resolution\nTopic: " + topic + "\nMain-Submitter: " + mainSubmitter + "\nCo-Submitters: " + coSubmitters
                 + "\nSponsors And Signatories: " + sponsorsAndSignatories;
+        StringBuilder content = new StringBuilder();
+        for (Clause clause : this.Clauses) {
+            content.append("\t").append(clause.toString()).append("\n");
+        }
+        return top + "\n" + content;
     }
 }

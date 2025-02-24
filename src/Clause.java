@@ -1,26 +1,27 @@
 import java.util.*;
 public class Clause {
+    private Scanner in = new Scanner(System.in);
     //Each Clause has a number of sub-clauses
     //For security council, each clause has a main-submitter
     private final ArrayList<Subclause> SubClauses;
-    private String mainSubmitter;
+    private Delegate mainSubmitter;
 
     //Overload: with main-submitter
         //Overload: from ArrayList
-    public Clause (ArrayList<Subclause> subClauses, String mainSubmitter) {
+    public Clause (ArrayList<Subclause> subClauses, Delegate mainSubmitter) {
         SubClauses = subClauses;
         this.mainSubmitter = mainSubmitter;
     }
 
         //Overload: from Array
-    public Clause (Subclause[] subClauses, String mainSubmitter) {
+    public Clause (Subclause[] subClauses, Delegate mainSubmitter) {
         SubClauses = new ArrayList<>();
         SubClauses.addAll(Arrays.asList(subClauses));
         this.mainSubmitter = mainSubmitter;
     }
 
         //Overload: from only number of Sub-Clauses
-    public Clause(int numSubClauses, String mainSubmitter) {
+    public Clause(int numSubClauses, Delegate mainSubmitter) {
         SubClauses = new ArrayList<>();
         if (numSubClauses >= 2) {
             for (int i = 1; i <= numSubClauses; i++) {
@@ -34,7 +35,7 @@ public class Clause {
     }
 
         //Overload: empty
-    public Clause(String mainSubmitter) {
+    public Clause(Delegate mainSubmitter) {
         SubClauses = new ArrayList<>();
         this.mainSubmitter = mainSubmitter;
     }
@@ -50,7 +51,7 @@ public class Clause {
     public Clause (Subclause[] subClauses) {
         SubClauses = new ArrayList<>();
         SubClauses.addAll(Arrays.asList(subClauses));
-        mainSubmitter = null;
+        mainSubmitter = new Delegate("");
     }
 
         //Overload: from only number of Sub-Clauses
@@ -96,7 +97,7 @@ public class Clause {
         return SubClauses.size();
     }
 
-    public String getMainSubmitter() {
+    public Delegate getMainSubmitter() {
         return mainSubmitter;
     }
 
@@ -104,11 +105,21 @@ public class Clause {
         return SubClauses.get(idx - 1);
     }
 
-    public void setMainSubmitter(String mainSubmitter) {
-        this.mainSubmitter = mainSubmitter;
+    public void setMainSubmitter(Delegate mainSubmitter) {
+        this.mainSubmitter = new Delegate(this.mainSubmitter.getCountryName(), this.mainSubmitter.getNumPOIs(),
+                this.mainSubmitter.getNumAmendments());
+
     }
 
     public ArrayList<Subclause> getSubClauses() {
         return SubClauses;
+    }
+
+    public String toString() {
+        StringBuilder content = new StringBuilder();
+        for (int i = 0; i < SubClauses.size(); i++) {
+            content.append("\t\t").append((char)(97 +i)).append("\n");
+        }
+        return content.toString();
     }
 }

@@ -13,13 +13,13 @@ public class Main {
     //Global variables
     public static String committeeName;
     public static ArrayList<Delegate> countryList = new ArrayList<>();
+    public static ArrayList<String> countryNameList = new ArrayList<>();
     public static ArrayList<String> topicList = new ArrayList<>();
     public static ArrayList<Integer> votingStatus = new ArrayList<>();
     public static ArrayList<ArrayList<Delegate>> blocs = new ArrayList<>();
     public static int speechLength;
 
     //Global finals
-
     //0: to set the agenda
     //1: to extend the speaker's list
     //2. to extend POIs
@@ -42,6 +42,18 @@ public class Main {
         for (Delegate delegate : countryList) {
             System.out.println(delegate);
         }
+    }
+    //Converts Integers to roman numerals (lower case)
+    public static String intToRoman(int num) {
+        // Arrays to hold Roman numeral symbols and their values
+        String[] romanSymbols = {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x",
+                "xi", "xii", "xiii", "xiv", "xv", "xvi", "xvii", "xviii", "xix", "xx"};
+
+        if (num >= 1 && num <= 20) {
+            return romanSymbols[num - 1];  // Return the Roman numeral for the given number
+        }
+
+        return "Out of range";  // Handle numbers outside the range of 1-20
     }
 
     // Simple Majority Vote Method (Pass or Fail based on majority)
@@ -168,7 +180,7 @@ public class Main {
         return result.equals("Pass");
     }
     // POI Method
-    static void POISession(int numPOIs, Delegate delegate) {
+    static void POISession(int numPOIs, @org.jetbrains.annotations.NotNull Delegate delegate) {
         Scanner scanner = new Scanner(System.in);
         System.out.println("POI Session for " + delegate.getCountryName());
         if (numPOIs <= 0) {
@@ -194,6 +206,7 @@ public class Main {
                         Thread.currentThread().interrupt();
                     }
                 }
+
                 System.out.println("POI from " + country + " complete");
 
                 // Follow-up
@@ -313,22 +326,26 @@ public class Main {
     static void openingSpeech() {
         Scanner in = new Scanner(System.in);
         // Start Opening speeches, iterate by topic
-        for (int i = 0; i < topicList.size(); i++) {
+        for (String s : topicList) {
             //Print out topic
-            System.out.println("Topic: " + topicList.get(i));
+            System.out.println("Topic: " + s);
             // Iterate by delegate/country
             for (int j = 0; j < countryList.size(); j++) {
                 System.out.println(countryList.get(j) + " making an opening speech");
-                speech(speechLength);
-                int numPOIs;
-                System.out.println("Speech from the delegate of " + countryList.get(j) + " finished.");
-                System.out.println("Enter Number of POIs the delegate of" + countryList.get(j) + " would wish to open to:");
-                numPOIs = in.nextInt();
-                POISession(numPOIs, countryList.get(j));
+                speechAndPOI(in, j, speechLength);
                 System.out.println("Delegate of " + countryList.get(j) + " finished opening speech section");
             }
         }
         in.close();
+    }
+    // Extracted Method
+    private static void speechAndPOI(Scanner in, int j, int speechLength) {
+        speech(speechLength);
+        int numPOIs;
+        System.out.println("Speech from the delegate of " + countryList.get(j) + " finished.");
+        System.out.println("Enter Number of POIs the delegate of" + countryList.get(j) + " would wish to open to:");
+        numPOIs = in.nextInt();
+        POISession(numPOIs, countryList.get(j));
     }
     // moderated Caucus method
     static void modCaucus() {
@@ -339,16 +356,11 @@ public class Main {
         if (temp.equals("yes")) {
             System.out.println("Enter Speech Length");
             int len = in.nextInt();
-            for (int i = 0; i < topicList.size(); i++) {
-                System.out.println("Topic: " + topicList.get(i));
+            for (String s : topicList) {
+                System.out.println("Topic: " + s);
                 for (int j = 0; j < countryList.size(); j++) {
                     System.out.println(countryList.get(j) + " making a moderated caucus speech");
-                    speech(len);
-                    int numPOIs;
-                    System.out.println("Speech from the delegate of " + countryList.get(j) + " finished.");
-                    System.out.println("Enter Number of POIs the delegate of" + countryList.get(j) + " would wish to open to:");
-                    numPOIs = in.nextInt();
-                    POISession(numPOIs, countryList.get(j));
+                    speechAndPOI(in, j, len);
                     System.out.println("Delegate of " + countryList.get(j) + " finished moderated caucus speech section");
                 }
             }
@@ -421,6 +433,7 @@ public class Main {
             temp = in.next();
             if (!temp.equals("exit")) {
                 countryList.add(new Delegate(temp));
+                countryNameList.add(temp);
             } else break;
         }
         Collections.sort(countryList);
@@ -431,7 +444,7 @@ public class Main {
     }
 
     //Form blocs
-    //Potential issue
+    //Potential bug
     static void formBlocs() {
         Scanner in = new Scanner(System.in);
         int numCountries = countryList.size();
@@ -463,14 +476,14 @@ public class Main {
                     tmp = in.next();
 
                     if (tmp.equals("yes")) {
-                        if (countryList.contains(temp.getCountryName())) {
+                        if (countryList.contains(temp)) {
                             bloc.add(temp);  // Add the delegate to the current bloc
                             delegatesInBloc++;
                         } else {
                             System.out.println("Country not found in the list. Please enter a valid country.");
                         }
                     }
-                } while (!countryList.contains(temp.getCountryName()) && !tmp.equals("exit"));
+                } while (!countryList.contains(temp) && !tmp.equals("exit"));
 
                 // Exit outer loop if the user chooses to exit
                 if (exit) {
@@ -506,10 +519,116 @@ public class Main {
         in.close();
     }
 
-    //Todo: finish Reso Drafting method
+    //Todo: finish Resolution Drafting method
     static void resolutionDrafting() {
-        ArrayList<Resolution> resolutions = new ArrayList<>();
+        Scanner in = new Scanner(System.in);
+        //First layer: topic
+        //Second layer: bloc
+        ArrayList<ArrayList<Resolution>> resolutions = new ArrayList<>();
 
+        // Iterate over each topic
+        for (int i = 0; i < topicList.size(); i++) {
+            // Iterate over blocs and their resolutions
+            for (int j = 0; j < blocs.size(); j++) {
+                // Handle invalid country input: check if the inputted country is in the country list
+                // Input Main Submitter
+                String temp = "";
+                Delegate tempMainSub = null;
+                while (tempMainSub == null) {
+                    System.out.println("Input Main Submitter (Country Name): ");
+                    temp = in.next();
+                    if (countryNameList.contains(temp)) {
+                        tempMainSub = new Delegate(temp);  // Assuming a constructor that takes country name
+                    } else {
+                        System.out.println("Invalid country. Please input a valid country name.");
+                    }
+                }
+
+                // Delegates and ArrayLists of Delegates
+                ArrayList<Delegate> tempCoSubs = new ArrayList<>();
+                ArrayList<Delegate> tempSAS = new ArrayList<>();
+
+                // Input Co-Submitters
+                while (true) {
+                    System.out.println("Input Co-Submitters (Country Name or type 'exit' to finish): ");
+                    temp = in.next();
+                    if (temp.equals("exit")) {
+                        break;
+                    }
+                    if (countryNameList.contains(temp)) {
+                        tempCoSubs.add(new Delegate(temp));
+                    } else {
+                        System.out.println("Invalid country. Please input a valid country name.");
+                    }
+                }
+
+                // Input Sponsors and Signatories
+                while (true) {
+                    System.out.println("Input Sponsors and Signatories (Country Name or type 'exit' to finish): ");
+                    temp = in.next();
+                    if (temp.equals("exit")) {
+                        break;
+                    }
+                    if (countryNameList.contains(temp)) {
+                        tempSAS.add(new Delegate(temp));
+                    } else {
+                        System.out.println("Invalid country. Please input a valid country name.");
+                    }
+                }
+
+                // Add the resolution to the list
+                resolutions.add(new ArrayList<>());
+                resolutions.get(i).add(new Resolution(i, tempMainSub, tempCoSubs, tempSAS));
+
+                // Todo: process each resolution, handle special case if committee is SC
+                int numClauses;
+                //Non-SC case
+                if (!committeeName.equals("SC") && !committeeName.equals("UNSC")) {
+                    System.out.println("Non-SC Committee: go through resolution by resolution");
+
+                } else {
+                    //SC Case
+                    System.out.println("Committee: SC: go through clause by clause");
+                    System.out.println("Enter number of clauses: ");
+                    numClauses = in.nextInt();
+
+                    for (int k = 0; k <numClauses; k++) {
+                        // Add main submitter
+                        while (true) {
+                            System.out.println("Input Main Submitter of clause " + k + " , 'exit' to exit");
+                            temp = in.next();
+                            if (countryNameList.contains(temp)) {
+                                resolutions.get(i).get(j).setMainSubmitter(new Delegate(temp));
+                                break;
+                            } else System.out.println("Enter valid country");
+                        }
+
+//                        //Add co-submitters
+//                        while (true) {
+//                            System.out.println("Input Co-Submitters of clause " + k + ", 'exit' to exit");
+//                            temp = in.next();
+//                            if (temp.equals("exit")) {
+//                                break;
+//                            }
+//                            if (countryNameList.contains(temp)) {
+//                                resolutions.get(i).get(j).addCoSubmitter(new Delegate(temp));
+//                            } else {
+//                                System.out.println("Enter valid country");
+//                            }
+//                        }
+                    }
+                }
+            }
+        }
+        in.close();
+    }
+
+    static void resolutionDebate() {
+        Scanner in = new Scanner(System.in);
+
+        //Todo
+
+        in.close();
     }
 
     public static void main(String[] args) {
@@ -520,6 +639,9 @@ public class Main {
         unmodCaucus();
 
         // finished un-moderated caucus, move on to reso drafting
+        formBlocs();
+        resolutionDrafting();
+        resolutionDebate();
 
     }
 }
