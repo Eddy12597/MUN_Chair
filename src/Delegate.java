@@ -70,7 +70,6 @@ public class Delegate implements Comparable<Delegate> {
     // toString method for readable output
     @Override
     public String toString() {
-        return "Delegate of " + countryName + " has raised " + numPOIs + " points of information, " +
-                numAmendments + " amendments";
+        return "Delegate of " + countryName;
     }
 }

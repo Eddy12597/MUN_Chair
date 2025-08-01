@@ -225,7 +225,6 @@ public class Main {
                     System.out.println("Follow Up from country " + country + " complete");
                 }
             }
-            scanner.close();
         }
 
         // Extend POIs
@@ -234,25 +233,28 @@ public class Main {
         if (extPOIList) {
             System.out.print("Enter the number of additional POIs: ");
             int additionalPOIs = scanner.nextInt();
-            List<String> POIList = new ArrayList<>();
+            List<Delegate> POIList = new ArrayList<>();
             for (int i = 0; i < additionalPOIs; i++) {
                 System.out.print("Enter additional POI " + (i + 1) + ": ");
                 String temp = scanner.next();
-                POIList.add(temp);
+                POIList.add(new Delegate(temp));
             }
-
-            for (String country : POIList) {
-                System.out.println("POI from " + country + ":");
-                // Simulate POI handling
-                while (scanner.next().charAt(0) != 'f') {
-                    // Wait for 'f' to complete POI
-                    try {
-                        Thread.sleep(1000);
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                    }
-                }
-                System.out.println("POI from " + country + " complete");
+//
+//            for (String country : POIList) {
+//                System.out.println("POI from " + country + ":");
+//                // Simulate POI handling
+//                while (scanner.next().charAt(0) != 'f') {
+//                    // Wait for 'f' to complete POI
+//                    try {
+//                        Thread.sleep(1000);
+//                    } catch (InterruptedException e) {
+//                        Thread.currentThread().interrupt();
+//                    }
+//                }
+//                System.out.println("POI from " + country + " complete");
+//            }
+            for (Delegate delegate1 : POIList) {
+                POISession(additionalPOIs, delegate1);
             }
         }
     }
@@ -286,6 +288,7 @@ public class Main {
                 }
             }
             System.out.println("Time's up!");
+            Thread.currentThread().interrupt();
         });
 
         // Start the countdown thread
@@ -295,12 +298,11 @@ public class Main {
         while (countdownThread.isAlive()) {
             String input = scanner.nextLine();
             if (input.equals("f")) {
-                System.out.println("Speech finished early");
+                System.out.println("Speech finished");
                 countdownThread.interrupt();  // Interrupt the countdown thread if speech finishes early
                 break;
             }
         }
-        scanner.close();
     }
     //Roll Call method
     static void rollCall() {
@@ -320,7 +322,6 @@ public class Main {
         for (int i = 0; i < countryList.size(); i++) {
             System.out.println(countryList.get(i) + ": " + (votingStatus.get(i) == 0 ? "Present" : "Present and Voting"));
         }
-        scanner.close();
     }
     // Opening Speech Method
     static void openingSpeech() {
@@ -336,7 +337,6 @@ public class Main {
                 System.out.println("Delegate of " + countryList.get(j) + " finished opening speech section");
             }
         }
-        in.close();
     }
     // Extracted Method
     private static void speechAndPOI(Scanner in, int j, int speechLength) {
@@ -365,7 +365,6 @@ public class Main {
                 }
             }
         }
-        in.close();
     }
     // un-moderated Caucus Method
     static void unmodCaucus() {
@@ -393,7 +392,6 @@ public class Main {
                 }
             }
         }
-        in.close();
     }
     // Initialize committee; includes
     // 1. Committee name
@@ -408,18 +406,19 @@ public class Main {
         //Initialize committee
         String temp;
         System.out.println("Enter committee: ");
-        committeeName = in.next();
+        committeeName = in.nextLine();
         System.out.println("Committee: " + committeeName);
 
         //Initialize speech length
         System.out.println("Enter speech length: ");
         speechLength = in.nextInt();
+        in.nextLine();
         System.out.println("Speech length: " + speechLength);
 
         //Input topic list
         while (true) {
-            System.out.println("Enter topic list without spacing ('exit' to exit): ");
-            temp = in.next();
+            System.out.println("Enter topic list ('exit' to exit): ");
+            temp = in.nextLine();
             if (!temp.equals("exit")) {
                 topicList.add(temp);
             } else break;
@@ -430,7 +429,7 @@ public class Main {
         //Input country list
         while (true) {
             System.out.println("Enter country name ('exit' to exit)");
-            temp = in.next();
+            temp = in.nextLine();
             if (!temp.equals("exit")) {
                 countryList.add(new Delegate(temp));
                 countryNameList.add(temp);
@@ -440,7 +439,6 @@ public class Main {
 
         rollCall();
 
-        in.close();
     }
 
     //Form blocs
@@ -634,7 +632,9 @@ public class Main {
     public static void main(String[] args) {
         init();
         //--- Initialization complete ---
-        openingSpeech();
+        for (int i = 0; i < countryList.size(); i++) {
+            openingSpeech();
+        }
         modCaucus();
         unmodCaucus();
 
@@ -642,6 +642,5 @@ public class Main {
         formBlocs();
         resolutionDrafting();
         resolutionDebate();
-
     }
 }
